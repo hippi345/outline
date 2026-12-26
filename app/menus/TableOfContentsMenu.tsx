@@ -4,7 +4,10 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { EmojiText } from "@shared/components/EmojiText";
-import { HeadingPrefixHelper } from "@shared/editor/extensions/HeadingPrefix";
+import {
+  tableOfContentsHeadings,
+  tableOfContentsPrefixLabels,
+} from "@shared/utils/tableOfContents";
 import { s } from "@shared/styles";
 import { DocumentPreference, HeadingPrefixStyle } from "@shared/types";
 import { createAction, createActionGroup } from "~/actions";
@@ -17,9 +20,8 @@ import history, { patchLocation } from "~/utils/history";
 
 function TableOfContentsMenu() {
   const documentContext = useDocumentContext();
-  // Headings inside tables carry no number and are not listed.
   const headings = useMemo(
-    () => documentContext.headings.filter((heading) => !heading.inTable),
+    () => tableOfContentsHeadings(documentContext.headings),
     [documentContext.headings]
   );
   const { t } = useTranslation();
@@ -32,16 +34,9 @@ function TableOfContentsMenu() {
     HeadingPrefixStyle.None;
 
   const headingActions = useMemo(() => {
-    // Compute prefix labels over all headings so they match the numbering
-    // shown in the document, then attach them before headings are filtered.
-    const labels =
-      headingPrefix === HeadingPrefixStyle.None
-        ? undefined
-        : HeadingPrefixHelper.labels(
-            headings.map((heading) => heading.level),
-            headingPrefix,
-            { indented: true }
-          );
+    const labels = tableOfContentsPrefixLabels(headings, headingPrefix, {
+      indented: true,
+    });
 
     return headings
       .map((heading, index) => ({ heading, label: labels?.[index] }))

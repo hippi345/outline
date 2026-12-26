@@ -56,8 +56,7 @@ class DocumentContext {
 
   @computed
   get hasHeadings() {
-    // Headings inside tables are not listed in the table of contents.
-    return this.headings.some((heading) => !heading.inTable);
+    return this.headings.length > 0;
   }
 
   /** Statistics for the text content of the document, kept up to date as it is edited */

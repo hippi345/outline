@@ -6,7 +6,10 @@ import { useHistory } from "react-router-dom";
 import styled from "styled-components";
 import { breakpoint } from "@shared/styles/breakpoint";
 import { EmojiText } from "@shared/components/EmojiText";
-import { HeadingPrefixHelper } from "@shared/editor/extensions/HeadingPrefix";
+import {
+  tableOfContentsHeadings,
+  tableOfContentsPrefixLabels,
+} from "@shared/utils/tableOfContents";
 import { EditorStyleHelper } from "@shared/editor/styles/EditorStyleHelper";
 import { DocumentPreference, HeadingPrefixStyle } from "@shared/types";
 import { depths, hideScrollbars, s } from "@shared/styles";
@@ -28,9 +31,8 @@ function Contents() {
     throttle: 100,
   });
   const documentContext = useDocumentContext();
-  // Headings inside tables carry no number and are not listed.
   const headings = useMemo(
-    () => documentContext.headings.filter((heading) => !heading.inTable),
+    () => tableOfContentsHeadings(documentContext.headings),
     [documentContext.headings]
   );
   const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
@@ -39,20 +41,10 @@ function Contents() {
     documentContext.document?.getPreference(DocumentPreference.HeadingPrefix) ??
     HeadingPrefixStyle.None;
 
-  // Prefix labels are computed over every heading so that they match the
-  // numbering shown in the document, and attached before the deeper headings
-  // are dropped. Those headings are not listed, so they also take no part in
-  // tracking the active one — a reader inside a deep section keeps the nearest
-  // listed heading highlighted rather than losing the highlight entirely.
   const items = useMemo(() => {
-    const labels =
-      headingPrefix === HeadingPrefixStyle.None
-        ? undefined
-        : HeadingPrefixHelper.labels(
-            headings.map((heading) => heading.level),
-            headingPrefix,
-            { indented: true }
-          );
+    const labels = tableOfContentsPrefixLabels(headings, headingPrefix, {
+      indented: true,
+    });
 
     return headings
       .map((heading, index) => ({ heading, label: labels?.[index] }))
